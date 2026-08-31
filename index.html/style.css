@@ -8,6 +8,21 @@ html {
     scroll-behavior: smooth;
 }
 
+:root {
+    --content-max: 1050px;
+    --gap: 18px;
+    --card-radius: 20px;
+    --accent: #ff91c4;
+    --muted: #81717d;
+}
+
+/* Use a readable base font-size and enable text-size-adjust on mobile */
+html, body {
+    font-size: clamp(15px, 1.8vw, 16px);
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+}
+
 body {
     min-height: 100vh;
 
@@ -109,16 +124,16 @@ body::before {
 
 .container {
 
-    width: min(1050px, 92%);
+    width: min(var(--content-max), 100%);
 
     margin: auto;
 
     position: relative;
 
     z-index: 2;
-}
 
-========== */
+    padding-inline: max(16px, env(safe-area-inset-left));
+}
 
 section {
 
@@ -261,6 +276,21 @@ section {
 
     letter-spacing: 4px;
 }
+
+/* Touch target / accessibility helpers */
+.date,
+.scroll,
+.big-heart {
+    -webkit-tap-highlight-color: rgba(255,255,255,0.05);
+    touch-action: manipulation;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Ensure high contrast for interactive content */
+.scroll { color: #d9cbd5; }
 
 
 
@@ -406,8 +436,7 @@ section {
 
     display: grid;
 
-    grid-template-columns:
-        120px 1fr;
+    grid-template-columns: minmax(100px, 30%) 1fr;
 
     gap: 20px;
 
@@ -517,4 +546,154 @@ section {
         font-size: 18px;
     }
 
+}
+
+
+/* Extra small-phone tweaks */
+@media (max-width: 420px) {
+
+    .eyebrow {
+        letter-spacing: 4px;
+        font-size: 11px;
+        margin-bottom: 16px;
+    }
+
+    .scroll {
+        margin-top: 40px;
+        font-size: 12px;
+        letter-spacing: 2px;
+    }
+
+    .date {
+        padding: 12px 18px;
+        letter-spacing: 3px;
+        font-size: 13px;
+    }
+
+    .card {
+        padding: 28px 18px;
+        border-radius: calc(var(--card-radius) - 4px);
+    }
+
+    .message {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+    .event {
+        padding: 16px;
+    }
+
+}
+
+/* Larger screens: ensure layout space */
+@media (min-width: 1100px) {
+    .container { padding-inline: 24px; }
+    .card { padding: clamp(40px, 4vw, 80px); }
+}
+
+/* Touch ripple / tap effect */
+.touch-effect {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    transform-origin: center center;
+    mix-blend-mode: screen;
+    z-index: 9999;
+    will-change: transform, opacity;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,150,200,0.35) 40%, rgba(255,150,200,0.06) 70%);
+    opacity: 0.9;
+    animation: touchPulse 600ms cubic-bezier(.2,.9,.2,1);
+}
+
+@keyframes touchPulse {
+    0% { transform: scale(0); opacity: 0.9; }
+    70% { transform: scale(1.05); opacity: 0.6; }
+    100% { transform: scale(1.25); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .touch-effect { display: none; }
+}
+
+/* Glowing heart touch effect (site-matching) */
+.touch-glow {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    mix-blend-mode: screen;
+    width: 160px;
+    height: 160px;
+    transform: translate3d(-50%, -50%, 0) scale(0);
+    background: radial-gradient(circle at 30% 30%, rgba(255,180,210,0.95), rgba(255,120,170,0.45) 35%, rgba(255,120,170,0.06) 65%);
+    filter: blur(18px);
+    opacity: 0.9;
+    animation: glowExpand 700ms cubic-bezier(.2,.9,.2,1);
+}
+
+@keyframes glowExpand {
+    0% { transform: translate3d(-50%, -50%, 0) scale(0.2); opacity: 0.95; }
+    60% { transform: translate3d(-50%, -50%, 0) scale(1.05); opacity: 0.6; }
+    100% { transform: translate3d(-50%, -50%, 0) scale(1.6); opacity: 0; }
+}
+
+.touch-heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 28px;
+    line-height: 1;
+    color: #ffd4e9;
+    transform: translate3d(-50%, -50%, 0) rotate(-10deg) scale(0.8);
+    text-shadow:
+        0 0 8px rgba(255,140,190,0.95),
+        0 0 30px rgba(255,80,160,0.85),
+        0 0 80px rgba(255,60,140,0.45);
+    will-change: transform, opacity;
+    animation: heartFloat 900ms cubic-bezier(.2,.8,.2,1) forwards;
+}
+
+@keyframes heartFloat {
+    0% { transform: translate3d(-50%, -50%, 0) rotate(-10deg) scale(0.8); opacity: 1; }
+    40% { transform: translate3d(-50%, -70%, 0) rotate(0deg) scale(1.12); opacity: 0.95; }
+    100% { transform: translate3d(-50%, -240%, 0) rotate(14deg) scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .touch-glow,
+    .touch-heart { display: none; }
+}
+
+/* Persistent follow indicator shown while dragging/scrolling */
+.touch-follow {
+    position: fixed;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate3d(-50%, -50%, 0) scale(0.96);
+    background: radial-gradient(circle at 30% 30%, rgba(255,200,220,0.95), rgba(255,120,170,0.45) 36%, rgba(255,120,170,0.06) 70%);
+    filter: blur(10px);
+    opacity: 0;
+    transition: opacity 140ms linear, transform 160ms cubic-bezier(.2,.9,.2,1);
+}
+
+.touch-follow.visible { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(1.02); }
+
+.touch-follow .follow-heart {
+    position: relative;
+    z-index: 1;
+    color: #ffd4e9;
+    font-size: 20px;
+    text-shadow: 0 0 10px rgba(255,140,190,0.95), 0 0 30px rgba(255,80,160,0.85);
+    transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .touch-follow { display: none; }
 }
